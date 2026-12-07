@@ -1,0 +1,395 @@
+<!doctype html>
+<!--
+  index.html - GhostWallet Main Page
+  This file is the skeleton of the app. It defines every section
+  you see on screen: the header, dashboard cards, goal form,
+  purchase form, and the warning popup.
+  It links to style.css (for looks) and app.js (for behavior).
+  Open this file through the server at http://localhost:3000
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GhostWallet - Money With a Mission</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- HEADER -->
+    <header>
+      <span class="logo-icon">👻</span>
+      <h1>GhostWallet</h1>
+      <span class="tagline">Money With a Mission · Simulated Demo</span>
+    </header>
+
+    <main>
+      <!-- STEP 1: SETUP BUDGET (shown only before budget is set) -->
+      <section id="setup-section">
+        <p class="section-title">Getting Started</p>
+        <div class="setup-banner">
+          <p>
+            Welcome to <strong>GhostWallet</strong>. Enter your total simulated
+            budget below to begin. This is demo money — no real bank account is
+            connected.
+          </p>
+          <div class="setup-row">
+            <div class="form-group">
+              <label for="budget-input">Total Budget ()</label>
+              <input
+                type="number"
+                id="budget-input"
+                placeholder="e.g. 10000"
+                min="1"
+                step="1"
+              />
+            </div>
+            <button
+              class="btn btn-primary"
+              onclick="setupBudget()"
+              style="width: auto; margin-top: 1.4rem"
+            >
+              Set Budget
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN CONTENT (hidden until budget is set) -->
+      <div
+        id="main-content"
+        style="display: none; display: flex; flex-direction: column; gap: 2rem"
+      >
+        <!-- DASHBOARD -->
+        <section>
+          <p class="section-title">Dashboard</p>
+          <div class="dashboard-grid">
+            <div class="stat-card">
+              <div class="card-label">Total Budget</div>
+              <div class="card-amount amount-total" id="stat-total">0</div>
+              <div class="card-note">Your simulated starting amount</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="card-label">Reserved for Goals</div>
+              <div class="card-amount amount-reserved" id="stat-reserved">
+                0
+              </div>
+              <div class="card-note">
+                Protected — not available for spending
+              </div>
+            </div>
+
+            <div class="stat-card">
+              <div class="card-label">Available to Spend</div>
+              <div class="card-amount amount-available" id="stat-available">
+                0
+              </div>
+              <div class="card-note">Budget minus reserved minus spent</div>
+            </div>
+
+            <div class="stat-card">
+              <div class="card-label">Total Spent</div>
+              <div class="card-amount amount-spent" id="stat-spent">0</div>
+              <div class="card-note">Sum of all recorded purchases</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SAVINGS GOALS -->
+        <section>
+          <p class="section-title">Savings Goals</p>
+
+          <!-- Existing goals are drawn here by app.js render() -->
+          <div id="goals-list" style="margin-bottom: 1rem"></div>
+
+          <!-- Add a new goal form -->
+          <div class="panel">
+            <p
+              style="
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+                margin-bottom: 1rem;
+              "
+            >
+              Add a new goal. Its target amount will be immediately reserved and
+              <strong style="color: var(--text-primary)"
+                >removed from available spending money</strong
+              >.
+            </p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="goal-name">Goal Name</label>
+                <input
+                  type="text"
+                  id="goal-name"
+                  placeholder="e.g. Python Course"
+                  maxlength="60"
+                />
+              </div>
+              <div class="form-group">
+                <label for="goal-target">Target Amount ()</label>
+                <input
+                  type="number"
+                  id="goal-target"
+                  placeholder="e.g. 2500"
+                  min="1"
+                  step="1"
+                />
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="addGoal()">
+              🎯 Create Goal &amp; Reserve Funds
+            </button>
+          </div>
+        </section>
+
+        <!-- RECORD A PURCHASE -->
+        <section>
+          <p class="section-title">Record a Purchase</p>
+          <div class="panel">
+            <p
+              id="available-note"
+              style="
+                font-size: 0.85rem;
+                color: var(--text-secondary);
+                margin-bottom: 1rem;
+              "
+            ></p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="purchase-desc">What did you buy?</label>
+                <input
+                  type="text"
+                  id="purchase-desc"
+                  placeholder="e.g. New headphones"
+                  maxlength="80"
+                />
+              </div>
+              <div class="form-group">
+                <label for="purchase-amount">Amount ()</label>
+                <input
+                  type="number"
+                  id="purchase-amount"
+                  placeholder="e.g. 800"
+                  min="1"
+                  step="1"
+                />
+              </div>
+            </div>
+
+            <!-- Manual record button (unchanged) -->
+            <button class="btn btn-primary" onclick="attemptPurchase()">
+              💸 Record Purchase
+            </button>
+
+            <!--
+            PayPal Sandbox checkout button.
+            Clicking this calls initiatePayPalCheckout() in app.js, which:
+              1. Reads the description and amount from the form fields above
+              2. Sends them to POST /api/create-order on the local server
+              3. Redirects the browser to PayPal Sandbox for the buyer to approve
+            After approval, PayPal redirects to /paypal-return on this server,
+            which captures the order and — only on COMPLETED status — records
+            the purchase in wallet history. No credentials live here.
+          -->
+            <button
+              class="btn-paypal"
+              id="btn-paypal"
+              onclick="initiatePayPalCheckout()"
+            >
+              🔒 Pay with PayPal (Sandbox)
+            </button>
+
+            <!-- Status line: shows loading/error messages below the PayPal button -->
+            <p class="paypal-status" id="paypal-status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <!-- PURCHASE HISTORY -->
+        <section>
+          <p class="section-title">Purchase History</p>
+          <div id="purchase-list"></div>
+        </section>
+
+        <!-- CREATE INVOICE -->
+        <section>
+          <p class="section-title">Create Invoice</p>
+          <div class="panel">
+            <p
+              style="
+                font-size: 0.9rem;
+                color: var(--text-secondary);
+                margin-bottom: 1rem;
+              "
+            >
+              Create and send a PayPal Sandbox invoice to a client. The invoice
+              will be emailed to the client by PayPal.
+            </p>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inv-client-name">Client Name</label>
+                <input
+                  type="text"
+                  id="inv-client-name"
+                  placeholder="e.g. Acme Corporation"
+                  maxlength="300"
+                />
+              </div>
+              <div class="form-group">
+                <label for="inv-client-email">Client Email</label>
+                <input
+                  type="email"
+                  id="inv-client-email"
+                  placeholder="e.g. client@example.com"
+                  maxlength="254"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inv-description">Invoice Description</label>
+              <input
+                type="text"
+                id="inv-description"
+                placeholder="e.g. Website redesign - Phase 2"
+                maxlength="1000"
+              />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inv-amount">Amount</label>
+                <input
+                  type="number"
+                  id="inv-amount"
+                  placeholder="e.g. 500.00"
+                  min="0.01"
+                  step="0.01"
+                />
+              </div>
+              <div class="form-group">
+                <label for="inv-currency">Currency</label>
+                <select id="inv-currency">
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inv-due-date">Due Date</label>
+              <input type="date" id="inv-due-date" />
+            </div>
+
+            <button
+              class="btn btn-primary"
+              id="btn-invoice-submit"
+              onclick="submitInvoice()"
+            >
+              📄 Create &amp; Send Invoice
+            </button>
+
+            <!-- Status line: shows loading/error/success messages -->
+            <p
+              class="paypal-status"
+              id="invoice-submit-status"
+              aria-live="polite"
+            ></p>
+          </div>
+        </section>
+
+        <!-- INVOICE DASHBOARD -->
+        
+<!-- INVOICE DASHBOARD -->
+<section>
+  <p class="section-title">Invoice Dashboard</p>
+  <div id="invoice-stats" class="invoice-stats"></div>
+  <!-- AI FINANCIAL SUMMARY -->
+<div id="financial-summary" class="invoice-stats"></div>
+<!-- CASH FLOW PROJECTION -->
+<div class="cashflow-section">
+  <h3>Expected Cash Flow</h3>
+  <p>Projected incoming payments based on invoice due dates</p>
+  <canvas id="cashflow-chart"></canvas>
+</div>
+  <!-- AI INVOICE INSIGHTS -->
+  <div class="ai-insights-section">
+    <button
+      type="button"
+      class="btn btn-primary"
+      onclick="generateInvoiceInsights()"
+    >
+      ✨ Generate AI Invoice Insights
+    </button>
+<div class="ai-insights-card">
+
+  <div class="ai-insights-chart">
+    <canvas id="ai-money-chart"></canvas>
+  </div>
+
+  <div
+    id="ai-invoice-insights"
+    class="ai-reminder-result"
+    aria-live="polite"
+  ></div>
+
+</div>
+  </div>
+
+  <div id="invoice-list"></div>
+</section>
+
+      </div>
+      <!-- end #main-content -->
+    </main>
+
+    <!--
+    OVERSPEND WARNING MODAL
+    This popup appears when a purchase exceeds available funds.
+    It shows exactly how the purchase impacts savings goals,
+    then gives the user two clear choices.
+  -->
+    <div
+      class="modal-overlay"
+      id="overspend-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal">
+        <span class="modal-icon">⚠️</span>
+        <h2 id="modal-title">Budget Warning</h2>
+
+        <!-- app.js fills this section with the impact breakdown -->
+        <div class="modal-body" id="modal-impact"></div>
+
+        <div class="modal-actions">
+          <button class="btn btn-ghost" onclick="closeModal()">
+            ← Review My Budget
+          </button>
+          <button class="btn btn-danger" onclick="confirmOverspend()">
+            Continue Anyway
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- FOOTER DISCLAIMER -->
+    <footer>
+      <p>
+        GhostWallet is a <strong>simulated demo</strong>. No real money, bank
+        accounts, or payment services are connected. All data is stored only in
+        your browser.
+      </p>
+    </footer>
+
+    <!-- Load the JavaScript file last so the HTML is ready before the script runs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="app.js"></script>
+  </body>
+</html>

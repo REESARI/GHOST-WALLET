@@ -1,0 +1,17 @@
+{
+  "name": "ghostwallet",
+  "version": "1.0.0",
+  "description": "People often spend money impulsively without realizing that they are using money reserved for important personal goals.",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "dotenv": "^18.0.8",
+    "express": "^5.3.0"
+  }
+}

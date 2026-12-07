@@ -1,0 +1,925 @@
+/* =============================================================
+   style.css — GhostWallet Visual Styling
+   This file controls everything you see: colors, fonts, layout,
+   button styles, progress bars, and the warning popup.
+   We use CSS variables at the top so you can easily change the
+   color theme in one place.
+   ============================================================= */
+
+/* --- CSS Variables (Theme Colors) --- */
+:root {
+  --bg-main:       #0b0f1e;   /* dark navy page background */
+  --bg-card:       #131929;   /* slightly lighter card background */
+  --bg-card-hover: #1a2236;   /* card hover highlight */
+  --accent-purple: #7c3aed;   /* purple accent */
+  --accent-teal:   #0ea5e9;   /* teal/sky accent */
+  --accent-green:  #10b981;   /* success / positive green */
+  --accent-red:    #ef4444;   /* warning / danger red */
+  --accent-orange: #f59e0b;   /* caution orange */
+  --text-primary:  #f1f5f9;   /* bright white-ish text */
+  --text-secondary:#94a3b8;   /* muted grey text */
+  --border:        #1e2d45;   /* subtle border color */
+  --radius:        12px;      /* corner rounding for cards */
+  --shadow:        0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+/* --- Page Header --- */
+header {
+  background: linear-gradient(135deg, #0f172a 0%, #1e1040 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 1.25rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+header .logo-icon {
+  font-size: 1.8rem;
+}
+
+header h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--accent-teal), var(--accent-purple));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+header .tagline {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-left: auto;
+  font-style: italic;
+}
+
+/* --- Main Layout --- */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* --- Section Titles --- */
+.section-title {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.75rem;
+}
+
+/* --- Dashboard Cards --- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  transition: background 0.2s;
+}
+
+.stat-card:hover {
+  background: var(--bg-card-hover);
+}
+
+.stat-card .card-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.4rem;
+}
+
+.stat-card .card-amount {
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.stat-card .card-note {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  margin-top: 0.3rem;
+}
+
+/* Color-coded amounts */
+.amount-total   { color: var(--accent-teal);   }
+.amount-reserved{ color: var(--accent-purple); }
+.amount-available{color: var(--accent-green);  }
+.amount-spent   { color: var(--accent-orange); }
+
+/* --- Panel (form container) --- */
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+/* --- Forms --- */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.form-group input {
+  background: #0d1526;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  padding: 0.6rem 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+
+.form-group input:focus {
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+.form-group input::placeholder {
+  color: #3d5068;
+}
+
+/* Inline form row (two inputs side by side on wider screens) */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .form-row { grid-template-columns: 1fr; }
+}
+
+/* --- Buttons --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.4rem;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.btn:hover  { opacity: 0.88; }
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-teal), var(--accent-purple));
+  color: #fff;
+  width: 100%;
+  margin-top: 0.25rem;
+}
+
+.btn-danger {
+  background: var(--accent-red);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+/* --- Goal Card --- */
+.goal-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+}
+
+.goal-card .goal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.goal-card .goal-name {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.goal-card .goal-amounts {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.goal-card .goal-amounts span {
+  color: var(--accent-purple);
+  font-weight: 600;
+}
+
+/* Progress Bar */
+.progress-track {
+  background: #1a2236;
+  border-radius: 99px;
+  height: 10px;
+  overflow: hidden;
+  margin-bottom: 0.4rem;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--accent-teal), var(--accent-purple));
+  transition: width 0.5s ease;
+  min-width: 2px;
+}
+
+.progress-fill.danger {
+  background: linear-gradient(90deg, var(--accent-orange), var(--accent-red));
+}
+
+.progress-label {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Delete goal button */
+.btn-delete-goal {
+  background: transparent;
+  border: 1px solid #2a3a50;
+  color: var(--accent-red);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.btn-delete-goal:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  color: var(--text-secondary);
+  padding: 1.5rem;
+  font-size: 0.9rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* --- Purchase History --- */
+.purchase-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.purchase-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 1rem;
+  background: #0d1526;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.purchase-item .purchase-desc {
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.purchase-item .purchase-amount {
+  color: var(--accent-orange);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.purchase-item .purchase-flag {
+  font-size: 0.7rem;
+  background: rgba(239, 68, 68, 0.15);
+  color: var(--accent-red);
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  white-space: nowrap;
+}
+
+.purchase-item .purchase-date {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* --- Toast Notification --- */
+.toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: #1e2d45;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.75rem 1.4rem;
+  font-size: 0.88rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  z-index: 1000;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.toast.success { border-left: 4px solid var(--accent-green);  }
+.toast.error   { border-left: 4px solid var(--accent-red);    }
+.toast.warning { border-left: 4px solid var(--accent-orange); }
+
+/* --- Modal Overlay (Overspend Warning) --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 500;
+  padding: 1rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  max-width: 480px;
+  width: 100%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+  transform: scale(0.95);
+  transition: transform 0.25s;
+}
+
+.modal-overlay.active .modal {
+  transform: scale(1);
+}
+
+.modal-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  display: block;
+}
+
+.modal h2 {
+  font-size: 1.2rem;
+  color: var(--accent-red);
+  margin-bottom: 0.75rem;
+}
+
+.modal .modal-body {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+}
+
+.modal .modal-body strong {
+  color: var(--text-primary);
+}
+
+/* Impact breakdown box inside modal */
+.impact-box {
+  background: rgba(239, 68, 68, 0.07);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+  line-height: 2;
+}
+
+.impact-box .impact-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.impact-box .impact-row.negative { color: var(--accent-red);    }
+.impact-box .impact-row.neutral  { color: var(--text-secondary);}
+.impact-box .impact-row.result   { 
+  color: var(--accent-orange); 
+  border-top: 1px solid rgba(239, 68, 68, 0.2);
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  font-weight: 600;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.modal-actions .btn {
+  flex: 1;
+  min-width: 120px;
+}
+
+/* --- Budget Setup Banner (shown when no budget is set) --- */
+.setup-banner {
+  background: linear-gradient(135deg, #0f1e35, #1a0f35);
+  border: 1px solid var(--accent-purple);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.setup-banner p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.setup-banner .setup-row {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.setup-banner .setup-row .form-group {
+  flex: 1;
+  min-width: 160px;
+  margin-bottom: 0;
+}
+
+/* --- Disclaimer Footer --- */
+footer {
+  text-align: center;
+  padding: 1.5rem 1rem 2rem;
+  font-size: 0.75rem;
+  color: #3d5068;
+  border-top: 1px solid var(--border);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* --- Responsive tweaks --- */
+@media (max-width: 600px) {
+  header { padding: 1rem; }
+  header h1 { font-size: 1.2rem; }
+  header .tagline { display: none; }
+  .stat-card .card-amount { font-size: 1.5rem; }
+}
+
+
+/* --- PayPal Sandbox Button --- */
+/* Sits below the existing Record Purchase button in the same panel.     */
+/* Uses PayPal's brand blue so it's visually distinct from the teal/     */
+/* purple primary button, making the two actions easy to tell apart.     */
+
+.btn-paypal {
+  background: #0070ba;           /* PayPal brand blue                   */
+  color: #fff;
+  width: 100%;
+  margin-top: 0.5rem;
+  border: none;
+  border-radius: 8px;
+  padding: 0.65rem 1.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.btn-paypal:hover  { opacity: 0.88; }
+.btn-paypal:active { transform: scale(0.97); }
+
+/* Disabled/loading state — shown while the server request is in flight  */
+.btn-paypal:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Small status line shown below the PayPal button                       */
+/* Hidden by default; app.js shows it for loading, error, and info msgs  */
+.paypal-status {
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+  min-height: 1.2em;           /* reserves space so layout doesn't jump */
+  text-align: center;
+}
+
+.paypal-status.loading { color: var(--text-secondary); }
+.paypal-status.error   { color: var(--accent-red);     }
+.paypal-status.info    { color: var(--accent-teal);    }
+
+/* --- Invoice Dashboard --- */
+.invoice-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 0.75rem;
+}
+
+.invoice-card .invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.invoice-client {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.invoice-card .invoice-meta,
+.invoice-description,
+.invoice-details {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.invoice-description {
+  margin-bottom: 0.75rem;
+}
+
+.invoice-details {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.invoice-details strong {
+  color: var(--text-primary);
+}
+
+.invoice-status-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  line-height: 1;
+  text-transform: uppercase;
+  border-radius: 999px;
+  padding: 0.35rem 0.55rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.status-paid {
+  color: var(--accent-green);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.status-overdue {
+  color: var(--accent-red);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.status-draft {
+  color: var(--text-secondary);
+  background: rgba(148, 163, 184, 0.1);
+}
+
+.status-sent {
+  color: var(--accent-teal);
+  background: rgba(14, 165, 233, 0.12);
+}
+
+.btn-delete-invoice {
+  background: transparent;
+  color: var(--accent-red);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+  margin-top: 0.75rem;
+}
+
+.btn-delete-invoice:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.invoice-field-error {
+  font-size: 0.78rem;
+  color: var(--accent-red);
+  margin-top: 0.25rem;
+}
+
+.form-group select {
+  width: 100%;
+  background: #0d1526;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  padding: 0.6rem 0.9rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.form-group select:focus {
+  border-color: var(--accent-teal);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+
+/* --- Invoice Statistics Dashboard --- */
+.invoice-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.invoice-stat-card {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 20px;
+  transition: transform 0.2s ease;
+}
+
+.invoice-stat-card:hover {
+  transform: translateY(-3px);
+}
+
+.invoice-stat-card h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: #cbd5e1;
+  margin: 0 0 12px;
+}
+
+.invoice-stat-card p {
+  font-size: 30px;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* Responsive layout for smaller screens */
+@media (max-width: 768px) {
+  .invoice-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* --- Cash Flow Projection -------------------------------- */
+
+.cashflow-section {
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 20px 0;
+}
+
+.cashflow-section h3 {
+  color: #ffffff;
+  font-size: 18px;
+  margin: 0 0 8px;
+}
+
+.cashflow-section>p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-bottom: 24px;
+}
+#cashflow-chart {
+  width: 100% !important;
+  height: 320px !important;
+}
+.cashflow-row {
+  margin-bottom: 20px;
+}
+
+.cashflow-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #e2e8f0;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.cashflow-label strong {
+  color: #ffffff;
+}
+
+.cashflow-track {
+  width: 100%;
+  height: 12px;
+  background: #334155;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.cashflow-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #8b5cf6, #2dd4bf);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* --- AI Financial Insights Card --- */
+
+.ai-insights-card {
+  margin-top: 20px;
+  padding: 24px;
+  background: linear-gradient(145deg, #172033, #211b38);
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.ai-insights-chart {
+  width: 100%;
+  max-width: 230px;
+  height: 230px;
+  margin: 0 auto 24px;
+  position: relative;
+}
+
+/* AI report text */
+#ai-invoice-insights {
+  color: #e2e8f0;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+/* Give the report a little breathing room */
+#ai-invoice-insights strong {
+  color: #c4b5fd;
+}
+
+@media (max-width: 600px) {
+  .ai-insights-card {
+    padding: 16px;
+  }
+
+  .ai-insights-chart {
+    max-width: 190px;
+    height: 190px;
+  }
+}
+
+/* ===== GHOSTWALLET AI INSIGHT PANELS ===== */
+
+#ai-invoice-insights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.ai-insight-panel {
+  padding: 22px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(145deg, #1e293b, #202039);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ai-insight-panel:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+}
+
+.ai-insight-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.ai-insight-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.ai-insight-header h3 {
+  color: #f8fafc;
+  font-size: 17px;
+  margin: 0;
+  font-weight: 650;
+}
+
+.ai-insight-text {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0 0 13px;
+}
+
+.ai-insight-text:last-child {
+  margin-bottom: 0;
+}
+
+/* Individual card accents */
+
+.money-overview {
+  border-top: 3px solid #10b981;
+}
+
+.money-expectations {
+  border-top: 3px solid #8b5cf6;
+}
+
+.money-alerts {
+  border-top: 3px solid #f59e0b;
+}
+
+.money-advice {
+  border-top: 3px solid #38bdf8;
+}
+
+/* Mobile layout */
+
+@media (max-width: 700px) {
+  #ai-invoice-insights {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-insight-panel {
+    padding: 18px;
+  }
+}

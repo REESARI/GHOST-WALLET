@@ -1,0 +1,9 @@
+﻿gi# .gitignore — files Git should never track or upload
+
+# Environment variables (contains secrets — never commit this)
+.env
+
+# Node.js dependencies (large folder, reinstalled with: npm install)
+node_modules/
+
+.kiro/
